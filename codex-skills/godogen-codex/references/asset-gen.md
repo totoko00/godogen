@@ -214,6 +214,6 @@ Avoid pure chromakey colors like `#00FF00` — they create unnatural green fring
 
 ## Tips
 
-- Generate multiple images in parallel via multiple Bash calls in one message.
+- Generate multiple images in parallel via multiple Codex shell calls in one turn.
 - Always review generated PNGs before GLB conversion — read each image and check: centered? complete? clean background? Regenerate bad ones first; a bad image wastes 30+ cents on GLB.
 - Convert approved images to GLBs in parallel.

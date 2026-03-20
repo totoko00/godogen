@@ -16,9 +16,9 @@ Works for both fresh projects and incremental changes (adding scenes/scripts, re
 5. **Write/update `project.godot`** — create or merge input mappings.
 6. **Write `STRUCTURE.md`** — always the complete architecture, not a diff.
 7. **Write script stubs** — for new scripts and any existing scripts the task explicitly asks to replace.
-8. **Import assets** — `timeout 60 godot --headless --import 2>&1`. Ensures all assets (`.glb`, `.png`, etc.) are imported before scene builders reference them.
-9. **Build scene stubs** — for each new/changed scene, write a scene builder script to `scenes/build_{name}.gd` using the template below, then run in dependency order (leaf scenes first): `timeout 60 godot --headless --script scenes/build_{name}.gd`
-10. **Verify** — `timeout 60 godot --headless --quit 2>&1`. No `ERROR` or `Parser Error` lines. RID warnings are benign.
+8. **Import assets** — run `godot --headless --import` before any scene builder touches new assets. This ensures `.glb`, `.png`, and similar resources are importable.
+9. **Build scene stubs** — for each new or changed scene, write a scene builder script to `scenes/build_{name}.gd`, then run `godot --headless --script scenes/build_{name}.gd` in dependency order (leaf scenes first). If your shell supports timeouts, use one as a safety net.
+10. **Verify** — run `godot --headless --quit` and inspect output for `ERROR` or `Parser Error`. RID warnings are benign.
 11. **Git commit** — repo is already initialized before Claude Code starts:
     ```bash
     git add -A && git commit -m "scaffold: project skeleton"
@@ -155,10 +155,7 @@ screenshots
 
 ### 3b. `screenshots/.gdignore`
 
-Create `screenshots/` with an empty `.gdignore` so Godot's resource importer skips it (otherwise every captured PNG/WAV gets imported into `.godot/imported/`, bloating the cache):
-```bash
-mkdir -p screenshots && touch screenshots/.gdignore
-```
+Create `screenshots/` with an empty `.gdignore` so Godot's resource importer skips it. Otherwise every captured PNG or WAV gets imported into `.godot/imported/`, bloating the cache.
 
 ### 4. Script stubs: `scripts/*.gd`
 
@@ -190,7 +187,7 @@ Write each scene builder using this template — replace all UPPER_CASE placehol
 
 ```gdscript
 extends SceneTree
-## Scene builder — run: timeout 60 godot --headless --script scenes/build_<name>.gd
+## Scene builder — run: godot --headless --script scenes/build_<name>.gd
 
 func _initialize() -> void:
 	var root := ROOT_TYPE.new()     # REPLACE ROOT_TYPE — e.g. CharacterBody3D
@@ -221,8 +218,8 @@ func _set_owners(node: Node, owner: Node) -> void:
 
 **CRITICAL: Build order matters.** Scenes that instantiate other scenes must be built AFTER their dependencies. A scene that loads `player.tscn` will fail if `player.tscn` doesn't exist yet. Always build leaf scenes (no child scenes) first, then parents:
 ```bash
-timeout 60 godot --headless --script scenes/build_player.gd   # leaf — no children
-timeout 60 godot --headless --script scenes/build_main.gd     # parent — loads player.tscn
+godot --headless --script scenes/build_player.gd   # leaf — no children
+godot --headless --script scenes/build_main.gd     # parent — loads player.tscn
 ```
 
 ## UI Overlay Architecture

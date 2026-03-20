@@ -6,12 +6,12 @@ Analyze game screenshots against the visual reference. Two modes based on scene 
 
 For scenes without meaningful motion (decoration, terrain, UI). Two images: reference + one game screenshot.
 
-```bash
-mkdir -p visual-qa
-N=$(ls visual-qa/*.md 2>/dev/null | wc -l); N=$((N + 1))
-python $SKILL_DIR/scripts/visual_qa.py \
-  --context "Goal: ...\nRequirements: ...\nVerify: ..." \
-  reference.png screenshots/{task}/frame0003.png > visual-qa/${N}.md
+```powershell
+New-Item -ItemType Directory -Force visual-qa | Out-Null
+$n = (Get-ChildItem visual-qa -Filter *.md -ErrorAction SilentlyContinue | Measure-Object).Count + 1
+python $SKILL_DIR/scripts/visual_qa.py `
+  --context "Goal: ...`nRequirements: ...`nVerify: ..." `
+  reference.png screenshots/{task}/frame0003.png > "visual-qa/$n.md"
 ```
 
 Pick a representative frame (not the first — often has init artifacts).
@@ -20,19 +20,22 @@ Pick a representative frame (not the first — often has init artifacts).
 
 For scenes with motion, animation, or physics. Reference + all frames at **2 FPS cadence** — every Nth frame where N = capture_fps / 2.
 
-```bash
-# Example: captured at --fixed-fps 10 → step=5, select every 5th frame
-# 30s at 10fps = 300 frames → 60 selected frames + 1 reference = 61 images
-mkdir -p visual-qa
-N=$(ls visual-qa/*.md 2>/dev/null | wc -l); N=$((N + 1))
-STEP=5  # capture_fps / 2
-FRAMES=$(ls screenshots/{task}/frame*.png | awk "NR % $STEP == 0")
-python $SKILL_DIR/scripts/visual_qa.py \
-  --context "Goal: ...\nRequirements: ...\nVerify: ..." \
-  reference.png $FRAMES > visual-qa/${N}.md
+```powershell
+# Example: captured at --fixed-fps 10 -> step=5, select every 5th frame
+New-Item -ItemType Directory -Force visual-qa | Out-Null
+$n = (Get-ChildItem visual-qa -Filter *.md -ErrorAction SilentlyContinue | Measure-Object).Count + 1
+$step = 5
+$i = 0
+$frames = Get-ChildItem "screenshots/{task}/frame*.png" |
+  Sort-Object Name |
+  Where-Object { $script:i++; (($script:i - 1) % $step) -eq 0 } |
+  Select-Object -ExpandProperty FullName
+python $SKILL_DIR/scripts/visual_qa.py `
+  --context "Goal: ...`nRequirements: ...`nVerify: ..." `
+  reference.png $frames > "visual-qa/$n.md"
 ```
 
-Gemini handles 60+ images well in a single request.
+Gemini handles 60+ images well in a single request. On non-PowerShell shells, use the equivalent directory creation, file counting, and frame selection commands.
 
 ## --context
 
@@ -46,7 +49,7 @@ Pass the task's **Goal**, **Requirements**, and **Verify** from PLAN.md. The QA 
 - Severity: `major`/`minor` = must fix; `note` = cosmetic, can ship
 - Caller saves stdout to `visual-qa/{N}.md` (sequential) — committed as test evidence
 - Requires `GEMINI_API_KEY` or `GOOGLE_API_KEY` in environment
-- Depends on `google-genai` Python package (same as asset-gen)
+- Depends on the packages in `scripts/requirements.txt`
 
 ## Handling Failures
 

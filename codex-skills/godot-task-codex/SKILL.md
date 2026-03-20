@@ -13,6 +13,7 @@ Implement one Godot task with a tight build-test-capture loop. Favor project-lev
 - Work from the Godot project root.
 - Read `MEMORY.md` before starting, and append any durable discoveries before finishing.
 - Load references progressively instead of front-loading everything.
+- Install the packages in `scripts/requirements.txt` before using automated visual QA.
 - If you need class docs, bootstrap `doc_api/` with `python $SKILL_DIR/scripts/ensure_doc_api.py`.
 
 ## Load Map
@@ -60,8 +61,7 @@ Implement one Godot task with a tight build-test-capture loop. Favor project-lev
 
 ## Platform Notes
 
-- `references/capture.md` is Linux-first because it came from the original godogen workflow.
-- On Windows, skip X11 and `xvfb-run`; call `godot --write-movie ...` directly.
+- `references/capture.md` includes both Windows and Linux examples. Prefer the variant that matches the current machine.
 - If GPU-backed video capture is unavailable, still capture static or short dynamic screenshots and report the limitation instead of pretending the presentation task passed.
 
 ## Final Report Format
