@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godot Task Codex"
+  short_description: "Execute one Godot task with QA."
+  default_prompt: "Use $godot-task-codex to implement this PLAN.md task inside the current Godot project."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Godogen Codex"
+  short_description: "Plan full Godot game generation."
+  default_prompt: "Use $godogen-codex to turn this game idea into a Godot project plan and execution loop."
